@@ -26,6 +26,15 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
+      - name: Testar acesso ao IBGE
+        run: |
+          echo "IP de saída do runner:"
+          curl -s -m 20 https://api.ipify.org || true
+          echo
+          curl -s -m 20 -o /dev/null -w "servicodados (curl padrão): %{http_code}\n" "https://servicodados.ibge.gov.br/api/v3/agregados/6588/periodos" || true
+          curl -s -m 20 -o /dev/null -w "servicodados (com User-Agent): %{http_code}\n" -A "Mozilla/5.0 (compatible; SIDRA-Updater/1.0)" "https://servicodados.ibge.gov.br/api/v3/agregados/6588/periodos" || true
+          curl -s -m 20 -o /dev/null -w "apisidra: %{http_code}\n" "https://apisidra.ibge.gov.br/values/t/6588/n3/29/v/109/p/last" || true
+
       - name: Executar script da Tabela 6588
         run: python baixar_6588.py
 
